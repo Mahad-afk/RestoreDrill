@@ -12,7 +12,7 @@ CID = 'b' * 64
 
 
 class FakeDocker:
-    def __init__(self, fail=None, query=b't\n', version=b'171100\n'):
+    def __init__(self, fail=None, query=b't\n', version=b'170011\n'):
         self.fail = fail
         self.query = query
         self.version = version
@@ -113,6 +113,12 @@ class DrillTests(unittest.TestCase):
         result = self.run_fake(FakeDocker(version=b'170000'))
         self.assertEqual(result['error'], 'unsupported_postgres_version')
         self.assertEqual(result['cleanup'], 'removed')
+
+    def test_version_boundaries(self):
+        for version, expected in [(b'170010', 'failed'), (b'170011', 'passed'),
+                                  (b'170012', 'passed'), (b'180000', 'failed')]:
+            with self.subTest(version=version):
+                self.assertEqual(self.run_fake(FakeDocker(version=version))['status'], expected)
 
     def test_restore_failure_cleanup(self):
         result = self.run_fake(FakeDocker(fail='restore'))

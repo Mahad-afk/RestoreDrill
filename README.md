@@ -31,3 +31,5 @@ Baseline: manually restore a synthetic backup, verify counts, and remove the dat
 ## Progress — 2026-12-14
 
 Resumed the preserved December 14 source; 25 local unit tests passed before importing to GitHub. Real PostgreSQL tests were not executed locally because Docker and PostgreSQL are unavailable. GitHub CI must pass the real synthetic-restore suite before merging this initial implementation. No release is claimed yet.
+
+First remote CI run passed all 25 unit tests but rejected the real PostgreSQL image before restoring: the patch-version encoding was incorrect (17.11 is 170011, not 171100). Corrected the encoding without lowering the minimum and added boundary regressions. All 26 local unit tests pass; real restore retest is pending.

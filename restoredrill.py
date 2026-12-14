@@ -159,7 +159,8 @@ def run_drill(backup, manifest, image, *, trusted=False, runner=command):
                     raise DrillError('startup_timeout')
                 time.sleep(0.5)
             version = sql('SHOW server_version_num;')
-            if not version.isdigit() or not 171100 <= int(version) < 180000:
+            # PostgreSQL 10+ encodes major * 10000 + minor (17.11 = 170011).
+            if not version.isdigit() or not 170011 <= int(version) < 180000:
                 raise DrillError('unsupported_postgres_version')
             report['server_version_num'] = int(version)
             stage = 'restore'
