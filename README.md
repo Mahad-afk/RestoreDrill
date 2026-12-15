@@ -16,7 +16,7 @@ python restoredrill.py backup.dump manifest.json --image "$RESTOREDRILL_TEST_IMA
 
 Use an independently recorded SHA-256 and known row counts in a manifest shaped like examples/manifest.json. Only lower-case identifiers and nonnegative integer counts are accepted. The manifest is limited to 64 KiB, with duplicate keys rejected; archive size is limited to 64 MiB. The exact hashed snapshot is restored. A matching hash does not authenticate its source.
 
-Exit 0 means restore, all checks, and cleanup succeeded. Exit 1 means failure. JSON records archive digest, image ID, server version, stage, check results and timings, but no row contents or raw Docker stderr. Schema names and hashes may still be sensitive. Counts alone are not full application integrity.
+Exit 0 means restore, all checks, temporary archive cleanup and container cleanup succeeded. Exit 1 means failure. JSON records archive digest, image ID, server version, stage, check results and timings, but no row contents or raw Docker stderr. Schema names and hashes may still be sensitive. Counts alone are not full application integrity.
 
 ## Security boundary
 
@@ -32,4 +32,8 @@ Baseline: manually restore a synthetic backup, verify counts, and remove the dat
 
 Resumed the preserved December 14 source; 25 local unit tests passed before importing to GitHub. Real PostgreSQL tests were not executed locally because Docker and PostgreSQL are unavailable. GitHub CI must pass the real synthetic-restore suite before merging this initial implementation. No release is claimed yet.
 
-First remote CI run passed all 25 unit tests but rejected the real PostgreSQL image before restoring: the patch-version encoding was incorrect (17.11 is 170011, not 171100). Corrected the encoding without lowering the minimum and added boundary regressions. All 26 local unit tests pass; real restore retest is pending.
+First remote CI run passed all 25 unit tests but rejected the real PostgreSQL image before restoring: the patch-version encoding was incorrect (17.11 is 170011, not 171100). Corrected the encoding without lowering the minimum and added boundary regressions. All 26 local unit tests passed. [PR CI run 49316923694](https://github.com/Mahad-afk/RestoreDrill/actions/runs/49316923694) at `976f038` subsequently passed 26 unit tests and four real synthetic Docker/PostgreSQL 17 cases on Python 3.12: successful restore, wrong row count, missing table and truncated archive. Python 3.10 and production recovery have not been verified.
+
+## Progress — 2026-12-15
+
+Prevent a false pass when deleting the temporary archive fails after database checks. Add a regression for this path and require explicit failed status in all three negative real integration cases. Docker cleanup remains mandatory. The revised head requires its own CI evidence before integration. No dashboard, monitoring, public deployment or production pilot is established.

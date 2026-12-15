@@ -179,12 +179,15 @@ def run_drill(backup, manifest, image, *, trusted=False, runner=command):
                 report['checks'].append({'table': label, 'passed': passed})
             if not all(c['passed'] for c in report['checks']):
                 raise DrillError('application_check_failed')
-            report['status'] = 'passed'
-            stage = 'complete'
+            stage = 'snapshot_cleanup'
+        # Do not report success until the temporary archive has been removed.
+        report['status'] = 'passed'
+        stage = 'complete'
     except DrillError as exc:
         report['error'] = str(exc)
     except (OSError, ValueError):
-        report['error'] = 'input_or_runtime_error'
+        report['error'] = ('snapshot_cleanup_failed' if stage == 'snapshot_cleanup'
+                           else 'input_or_runtime_error')
     finally:
         report['stage'] = stage
         if attempted:

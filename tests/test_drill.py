@@ -147,6 +147,21 @@ class DrillTests(unittest.TestCase):
         self.assertEqual(result['cleanup'], 'unconfirmed')
         self.assertTrue(result['cleanup_reference'].startswith('restoredrill-'))
 
+    def test_snapshot_cleanup_failure_overrides_pass(self):
+        original = tempfile.TemporaryDirectory.__exit__
+
+        def fail_after_cleanup(directory, *args):
+            original(directory, *args)
+            raise OSError('private temporary path')
+
+        with patch.object(rd.tempfile.TemporaryDirectory, '__exit__', fail_after_cleanup):
+            result = self.run_fake()
+        self.assertEqual(result['status'], 'failed')
+        self.assertEqual(result['stage'], 'snapshot_cleanup')
+        self.assertEqual(result['error'], 'snapshot_cleanup_failed')
+        self.assertEqual(result['cleanup'], 'removed')
+        self.assertNotIn('private temporary path', str(result))
+
     def test_create_failure_no_arbitrary_removal(self):
         fake = FakeDocker(fail='create')
         result = self.run_fake(fake)

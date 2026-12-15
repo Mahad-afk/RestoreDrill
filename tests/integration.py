@@ -58,15 +58,21 @@ class RealRestore(unittest.TestCase):
         self.assertEqual(self.run_case(self.backup)['status'], 'passed')
 
     def test_wrong_count(self):
-        self.assertEqual(self.run_case(self.backup, rows=3)['error'], 'application_check_failed')
+        result = self.run_case(self.backup, rows=3)
+        self.assertEqual(result['status'], 'failed')
+        self.assertEqual(result['error'], 'application_check_failed')
 
     def test_missing_table(self):
-        self.assertEqual(self.run_case(self.backup, table='absent')['error'], 'application_check_failed')
+        result = self.run_case(self.backup, table='absent')
+        self.assertEqual(result['status'], 'failed')
+        self.assertEqual(result['error'], 'application_check_failed')
 
     def test_truncated_valid_magic(self):
         broken = Path(self.tmp.name) / 'broken.dump'
         broken.write_bytes(self.backup.read_bytes()[:32])
-        self.assertEqual(self.run_case(broken)['error'], 'restore_failed')
+        result = self.run_case(broken)
+        self.assertEqual(result['status'], 'failed')
+        self.assertEqual(result['error'], 'restore_failed')
 
 
 if __name__ == '__main__':
